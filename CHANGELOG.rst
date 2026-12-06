@@ -2,8 +2,8 @@
 Changelog
 =========
 
-Unreleased
-----------
+1.3.0 (2026-12-06)
+------------------
 
 * Detect Zed running on Linux.
   Its app process is named ``zed-editor``, which wasn’t matched.
