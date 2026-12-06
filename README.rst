@@ -118,7 +118,7 @@ Opening at a line and column is supported for:
 
 * VS Code and its forks: Antigravity, Cursor, Trae, VSCodium
 * JetBrains IDEs: AppCode, CLion, GoLand, IntelliJ IDEA, PhpStorm, PyCharm, Rider, RubyMine, WebStorm
-* Atom, Emacs, Helix, joe, micro, nano, Neovim, Notepad++, Sublime Text, TextMate, Vim, Zed
+* Athas, Atom, Emacs, Helix, joe, micro, nano, Neovim, Notepad++, Sublime Text, TextMate, Vim, Zed
 
 Command line
 ------------
@@ -202,6 +202,8 @@ It also includes these upstream pull requests, unmerged when they were included:
 * `PR #163 <https://github.com/vitejs/launch-editor/pull/163>`__, on 2026-10-28: Cursor, Trae, and Antigravity open at the given line and column when detected running on Windows.
 
 * `PR #175 <https://github.com/vitejs/launch-editor/pull/175>`__, on 2026-12-06: when Zed is detected running on Linux, its command is found under the names some distributions rename it to, ``zeditor`` and ``zedit``, falling back to ``zed``.
+
+* `PR #158 <https://github.com/vitejs/launch-editor/pull/158>`__, on 2026-12-06: support for the `Athas <https://athas.dev/>`__ editor.
 
 Additions:
 

@@ -208,8 +208,17 @@ class TestEditorFromMacosProcesses:
         output = "/sbin/launchd\n/usr/sbin/cfprefsd\n"
         assert le._editor_from_macos_processes(output) is None
 
+    def test_athas(self):
+        path = "/Applications/Athas.app/Contents/MacOS/athas"
+        assert le._editor_from_macos_processes(f"/sbin/launchd\n{path}\n") == path
+
 
 class TestEditorFromWindowsProcesses:
+    def test_athas(self):
+        path = r"C:\Users\me\AppData\Local\Athas\athas.exe"
+        output = f"C:\\Windows\\System32\\svchost.exe\r\n{path}"
+        assert le._editor_from_windows_processes(output) == path
+
     def test_found(self):
         path = r"C:\Program Files\Microsoft VS Code\Code.exe"
         output = f"C:\\Windows\\System32\\svchost.exe\r\n{path}"
@@ -269,6 +278,9 @@ class TestEditorFromLinuxProcesses:
         with mock.patch.object(shutil, "which", return_value="/usr/bin/x"):
             assert le._editor_from_linux_processes("zed-editor\n") == "zeditor"
 
+    def test_athas(self):
+        assert le._editor_from_linux_processes("bash\nathas\n") == "athas"
+
     def test_single_command_no_lookup(self):
         with mock.patch.object(shutil, "which") as which:
             assert le._editor_from_linux_processes("code\n") == "code"
@@ -290,6 +302,9 @@ class TestPositionArgs:
             "zed",
             "zedit",
             "zeditor",
+            "athas",
+            "/Applications/Athas.app/Contents/MacOS/athas",
+            r"C:\Users\me\AppData\Local\Athas\athas.exe",
             "hx",
         ],
     )
