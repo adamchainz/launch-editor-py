@@ -2,6 +2,18 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+* Detect Zed running on Linux.
+  Its app process is named ``zed-editor``, which wasn’t matched.
+
+  When Zed is detected running on Linux, use its command under the names some distributions rename it to: ``zeditor`` or ``zedit``, falling back to ``zed``.
+  Those names also open at a given line and column.
+
+  `PR #8 <https://github.com/adamchainz/launch-editor-py/pull/8>`__.
+  Thanks to 0froq for the original change in `launch-editor PR #175 <https://github.com/vitejs/launch-editor/pull/175>`__.
+
 1.2.0 (2026-11-08)
 ------------------
 

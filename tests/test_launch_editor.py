@@ -152,8 +152,8 @@ class TestGuessRunningEditor:
 
     def test_linux_no_terminal(self, monkeypatch):
         monkeypatch.setattr(sys, "platform", "linux")
-        with self.run_result("bash\nvim\nzed\n"):
-            assert le._guess_running_editor(terminal=False) == "zed"
+        with self.run_result("bash\nvim\nwebstorm\n"):
+            assert le._guess_running_editor(terminal=False) == "webstorm"
 
     def test_windows(self, monkeypatch):
         monkeypatch.setattr(sys, "platform", "win32")
@@ -238,15 +238,41 @@ class TestEditorFromLinuxProcesses:
         assert le._editor_from_linux_processes("systemd\nbash\nsshd\n") is None
 
     def test_terminal(self):
-        assert le._editor_from_linux_processes("vim\nzed\n") == "vim"
+        assert le._editor_from_linux_processes("vim\nwebstorm\n") == "vim"
 
     def test_no_terminal(self):
-        output = "vim\nzed\n"
-        assert le._editor_from_linux_processes(output, terminal=False) == "zed"
+        output = "vim\nwebstorm\n"
+        assert le._editor_from_linux_processes(output, terminal=False) == "webstorm"
 
     def test_no_terminal_none(self):
         output = "emacs\nvim\n"
         assert le._editor_from_linux_processes(output, terminal=False) is None
+
+    @pytest.mark.parametrize("process", ["zed-editor", "zed"])
+    def test_zed(self, process):
+        with mock.patch.object(shutil, "which", return_value=None) as which:
+            assert le._editor_from_linux_processes(f"bash\n{process}\n") == "zed"
+        assert [c.args[0] for c in which.call_args_list] == [
+            "zeditor",
+            "zedit",
+        ]
+
+    @pytest.mark.parametrize("command", ["zeditor", "zedit"])
+    def test_zed_renamed(self, command):
+        def which(name):
+            return f"/usr/bin/{name}" if name == command else None
+
+        with mock.patch.object(shutil, "which", side_effect=which):
+            assert le._editor_from_linux_processes("zed-editor\n") == command
+
+    def test_zed_renamed_preference(self):
+        with mock.patch.object(shutil, "which", return_value="/usr/bin/x"):
+            assert le._editor_from_linux_processes("zed-editor\n") == "zeditor"
+
+    def test_single_command_no_lookup(self):
+        with mock.patch.object(shutil, "which") as which:
+            assert le._editor_from_linux_processes("code\n") == "code"
+        which.assert_not_called()
 
 
 class TestPositionArgs:
@@ -262,6 +288,8 @@ class TestPositionArgs:
             "wstorm",
             "charm",
             "zed",
+            "zedit",
+            "zeditor",
             "hx",
         ],
     )
