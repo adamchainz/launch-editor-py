@@ -131,6 +131,9 @@ MACOS_EDITORS = {
         "/Applications/Rider.app/Contents/MacOS/rider"
     ),
     "/Applications/Zed.app/Contents/MacOS/zed": "zed",
+    "/Applications/Athas.app/Contents/MacOS/athas": (
+        "/Applications/Athas.app/Contents/MacOS/athas"
+    ),
 }
 
 _ZED_COMMANDS = ("zeditor", "zedit", "zed")
@@ -173,11 +176,13 @@ LINUX_EDITORS: dict[str, str | tuple[str, ...]] = {
     # to `zedit`.
     "zed-editor": _ZED_COMMANDS,
     "zed": _ZED_COMMANDS,
+    "athas": "athas",
 }
 
 # Executable names of editors on Windows. A running one is launched by its
 # full path.
 WINDOWS_EDITORS = [
+    "athas.exe",
     "Brackets.exe",
     "Code.exe",
     "Code - Insiders.exe",
@@ -358,6 +363,7 @@ _COLON_POSITION_EDITORS = {
     "Atom",
     "Atom Beta",
     "atom",
+    "athas",
     "charm",
     "hx",
     "subl",
