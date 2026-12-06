@@ -133,9 +133,13 @@ MACOS_EDITORS = {
     "/Applications/Zed.app/Contents/MacOS/zed": "zed",
 }
 
+_ZED_COMMANDS = ("zeditor", "zedit", "zed")
+
 # Process names, as listed by `ps` on Linux, mapped to the command that opens
-# files in that editor. Order matters: earlier entries take precedence.
-LINUX_EDITORS = {
+# files in that editor. Order matters: earlier entries take precedence. A tuple
+# lists alternative commands in preference order: the first found on PATH is
+# used, else the last.
+LINUX_EDITORS: dict[str, str | tuple[str, ...]] = {
     "atom": "atom",
     "Brackets": "brackets",
     "code-insiders": "code-insiders",
@@ -163,7 +167,12 @@ LINUX_EDITORS = {
     "goland.sh": "goland",
     "rider": "rider",
     "rider.sh": "rider",
-    "zed": "zed",
+    # Zed’s CLI, `zed`, exits once the file is open, leaving the app running as
+    # `zed-editor`. Some distributions rename the CLI to avoid clashing with
+    # other `zed` commands, such as Nixpkgs and Terra to `zeditor`, and Solus
+    # to `zedit`.
+    "zed-editor": _ZED_COMMANDS,
+    "zed": _ZED_COMMANDS,
 }
 
 # Executable names of editors on Windows. A running one is launched by its
@@ -329,8 +338,17 @@ def _editor_from_windows_processes(output: str) -> str | None:
 
 def _editor_from_linux_processes(output: str, *, terminal: bool = True) -> str | None:
     processes = set(output.split())
-    for process_name, command in LINUX_EDITORS.items():
-        if process_name in processes and (terminal or not _is_terminal_editor(command)):
+    for process_name, commands in LINUX_EDITORS.items():
+        if process_name not in processes:
+            continue
+        if isinstance(commands, str):
+            command = commands
+        else:
+            command = next(
+                (c for c in commands[:-1] if shutil.which(c) is not None),
+                commands[-1],
+            )
+        if terminal or not _is_terminal_editor(command):
             return command
     return None
 
@@ -347,6 +365,8 @@ _COLON_POSITION_EDITORS = {
     "sublime_text",
     "wstorm",
     "zed",
+    "zedit",
+    "zeditor",
 }
 _VSCODE_LIKE_EDITORS = {
     "Antigravity",

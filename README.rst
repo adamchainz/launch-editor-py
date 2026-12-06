@@ -197,7 +197,11 @@ Differences from the launch-editor npm package
 This package was last compared against the npm package at version `2.14.2 <https://github.com/vitejs/launch-editor/tree/v2.14.2>`__ (commit ``b533489``), on 2026-10-28.
 Upstream ``main`` had no further changes to the package at that time.
 
-It also includes the fix from upstream `PR #163 <https://github.com/vitejs/launch-editor/pull/163>`__, unmerged at that time, so Cursor, Trae, and Antigravity open at the given line and column when detected running on Windows.
+It also includes these upstream pull requests, unmerged when they were included:
+
+* `PR #163 <https://github.com/vitejs/launch-editor/pull/163>`__, on 2026-10-28: Cursor, Trae, and Antigravity open at the given line and column when detected running on Windows.
+
+* `PR #175 <https://github.com/vitejs/launch-editor/pull/175>`__, on 2026-12-06: when Zed is detected running on Linux, its command is found under the names some distributions rename it to, ``zeditor`` and ``zedit``, falling back to ``zed``.
 
 Additions:
 
@@ -222,6 +226,7 @@ Changes:
   ``LAUNCH_EDITOR`` is still treated as a single command, like the npm package.
 
 * On Linux, running editors are detected by exact process name, rather than by substring, so for example ``nvim`` isn’t detected as ``vim``.
+  The Zed app is detected by its process name, ``zed-editor``, which the npm package matches as a substring of ``zed``.
 
 * On Windows, editor executables are run directly, rather than through ``cmd.exe``.
   Batch file editors, like VS Code’s ``code.cmd``, are still run through ``cmd.exe``, with every argument quoted, rather than escaped with ``^``.
