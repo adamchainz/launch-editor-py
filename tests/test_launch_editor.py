@@ -71,9 +71,26 @@ class TestGuessEditor:
         assert guess_editor() == ["/path/to/my script.sh"]
 
     def test_running(self, monkeypatch):
+        monkeypatch.setattr(sys, "platform", "linux")
         monkeypatch.setattr(le, "_guess_running_editor", lambda **kwargs: "zed")
         monkeypatch.setenv("VISUAL", "vim")
         assert guess_editor() == ["zed"]
+
+    def test_running_macos(self, monkeypatch):
+        monkeypatch.setattr(sys, "platform", "darwin")
+        monkeypatch.setattr(le, "_guess_running_editor", lambda **kwargs: "zed")
+        monkeypatch.setenv("VISUAL", "vim")
+        with mock.patch.object(shutil, "which", return_value="/usr/local/bin/zed"):
+            assert guess_editor() == ["zed"]
+
+    def test_running_macos_missing_command(self, monkeypatch):
+        monkeypatch.setattr(sys, "platform", "darwin")
+        monkeypatch.setattr(le, "_guess_running_editor", lambda **kwargs: "zed")
+        with mock.patch.object(shutil, "which", return_value=None):
+            assert guess_editor() == ["zed"]
+            monkeypatch.setenv("EDITOR", "vim")
+            assert guess_editor() == ["vim"]
+            assert guess_editor(terminal=False) == ["zed"]
 
     def test_visual(self, monkeypatch, no_running_editor):
         monkeypatch.setenv("VISUAL", "code --wait")
@@ -255,6 +272,36 @@ class TestEditorFromMacosProcesses:
     def test_none(self):
         output = "/sbin/launchd\n/usr/sbin/cfprefsd\n"
         assert le._editor_from_macos_processes(output) is None
+
+    def test_skips_missing_command(self):
+        output = (
+            "/Applications/Cursor.app/Contents/MacOS/Cursor\n"
+            + "/Users/me/Applications/Zed.app/Contents/MacOS/zed\n"
+        )
+
+        def which(name):
+            return "/usr/local/bin/zed" if name == "zed" else None
+
+        with mock.patch.object(shutil, "which", side_effect=which):
+            assert le._editor_from_macos_processes(output) == "zed"
+
+    def test_all_commands_missing(self):
+        output = (
+            "/Applications/Cursor.app/Contents/MacOS/Cursor\n"
+            + "/Applications/Zed.app/Contents/MacOS/zed\n"
+        )
+        with mock.patch.object(shutil, "which", return_value=None):
+            assert le._editor_from_macos_processes(output) == "cursor"
+
+    def test_skips_missing_running_path(self):
+        usable = "/new/CLion.app/Contents/MacOS/clion"
+        output = f"/old/CLion.app/Contents/MacOS/clion\n{usable}\n"
+
+        def which(name):
+            return name if name == usable else None
+
+        with mock.patch.object(shutil, "which", side_effect=which):
+            assert le._editor_from_macos_processes(output) == usable
 
     def test_athas(self):
         path = "/Applications/Athas.app/Contents/MacOS/athas"

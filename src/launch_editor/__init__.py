@@ -257,13 +257,24 @@ def _candidate_editors(
         yield [launch_editor_env]
 
     running = _guess_running_editor(terminal=terminal)
-    if running is not None:
+    # On macOS, apps often run without their command being installed on PATH.
+    running_missing = (
+        running is not None
+        and sys.platform == "darwin"
+        and shutil.which(running) is None
+    )
+    if running is not None and not running_missing:
         yield [running]
 
     for var in ("VISUAL", "EDITOR"):
         value = os.environ.get(var)
         if value:
             yield _split_command(value)
+
+    if running is not None and running_missing:
+        # Nothing else was found, so pick the missing command anyway, for an
+        # error that names it.
+        yield [running]
 
 
 def _is_terminal_editor(command: str) -> bool:
@@ -340,21 +351,36 @@ def _remote_editor() -> str | None:
 
 
 def _editor_from_macos_processes(output: str) -> str | None:
+    """
+    Return the command for the first running editor whose command is
+    available, or failing that, the first running editor’s missing command.
+    """
+    missing = None
+    for command in _macos_running_commands(output):
+        if shutil.which(command) is not None:
+            return command
+        if missing is None:
+            missing = command
+    return missing
+
+
+def _macos_running_commands(output: str) -> Generator[str]:
     processes = output.splitlines()
     for process_name, command in MACOS_EDITORS.items():
         if process_name in processes:
-            return command
+            yield command
+            continue
         # Find editors installed outside /Applications.
         suffix = process_name.removeprefix("/Applications")
         if suffix in output:
             # Use the command-line launcher, if there is one.
             if command != process_name:
-                return command
+                yield command
+                continue
             # Otherwise, use the running process’ path.
             for process in processes:
                 if process.endswith(suffix):
-                    return process
-    return None
+                    yield process
 
 
 def _editor_from_windows_processes(output: str) -> str | None:

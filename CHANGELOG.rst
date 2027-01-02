@@ -9,6 +9,10 @@ Unreleased
 
   Thanks to srosthai for the original change in `launch-editor PR #178 <https://github.com/vitejs/launch-editor/pull/178>`__.
 
+* On macOS, skip running editors whose command isn’t installed on ``PATH``, such as Cursor without its ``cursor`` command, moving on to the next option.
+
+  Thanks to Ym for the original change in `launch-editor PR #179 <https://github.com/vitejs/launch-editor/pull/179>`__.
+
 1.3.0 (2026-12-06)
 ------------------
 

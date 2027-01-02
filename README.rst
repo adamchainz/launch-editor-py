@@ -89,6 +89,7 @@ The editor is chosen from, in order:
 1. The ``editor`` argument, as a command string like ``"code --new-window"`` or a list of arguments.
 2. The ``LAUNCH_EDITOR`` environment variable.
 3. A supported editor that is currently running, on macOS, Linux, and Windows.
+   On macOS, editors whose command isn’t installed on ``PATH`` are skipped, unless nothing else is found.
    In remote sessions of VS Code and its forks, such as in WSL, over SSH, or in dev containers, this is the connected editor.
 4. The ``VISUAL`` environment variable.
 5. The ``EDITOR`` environment variable.
@@ -207,6 +208,9 @@ It also includes these upstream pull requests, unmerged when they were included:
 * `PR #158 <https://github.com/vitejs/launch-editor/pull/158>`__, on 2026-12-06: support for the `Athas <https://athas.dev/>`__ editor.
 
 * `PR #178 <https://github.com/vitejs/launch-editor/pull/178>`__, on 2027-01-02: in remote sessions of VS Code and its forks, the connected editor is used.
+
+* `PR #179 <https://github.com/vitejs/launch-editor/pull/179>`__, on 2027-01-02: on macOS, running editors whose command isn’t installed are skipped.
+  The PR’s fallback to ``code``, even when VS Code isn’t running, is not included.
 
 Additions:
 
