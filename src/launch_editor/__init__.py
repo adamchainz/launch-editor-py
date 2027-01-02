@@ -293,6 +293,9 @@ def _guess_running_editor(*, terminal: bool = True) -> str | None:
         ]
         parse = _editor_from_windows_processes
     elif sys.platform == "linux":
+        remote = _remote_editor()
+        if remote is not None:
+            return remote
         args = ["ps", "x", "--no-heading", "-o", "comm", "--sort=comm"]
         # Only the Linux list includes terminal editors.
         parse = partial(_editor_from_linux_processes, terminal=terminal)
@@ -313,6 +316,27 @@ def _guess_running_editor(*, terminal: bool = True) -> str | None:
         return None
 
     return parse(output)
+
+
+def _remote_editor() -> str | None:
+    """
+    Return the path of the command for the VS Code-like editor connected to
+    this remote session, such as in WSL, over SSH, or in a dev container.
+
+    The editor itself runs on another machine, so it isn’t in the process list.
+    Its server sets VSCODE_GIT_ASKPASS_NODE in its terminals to the path of its
+    bundled Node, next to which is the command that talks to the editor.
+    """
+    node = os.environ.get("VSCODE_GIT_ASKPASS_NODE")
+    if not node or not os.path.isabs(node):
+        return None
+    directory = os.path.join(os.path.dirname(node), "bin", "remote-cli")
+    for command in LINUX_EDITORS.values():
+        if isinstance(command, str) and command in _VSCODE_LIKE_EDITORS:
+            path = shutil.which(os.path.join(directory, command))
+            if path is not None:
+                return path
+    return None
 
 
 def _editor_from_macos_processes(output: str) -> str | None:

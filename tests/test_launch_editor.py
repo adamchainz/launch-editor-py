@@ -24,7 +24,7 @@ from launch_editor import (
 
 @pytest.fixture(autouse=True)
 def clean_state(monkeypatch):
-    for var in ("LAUNCH_EDITOR", "VISUAL", "EDITOR"):
+    for var in ("LAUNCH_EDITOR", "VISUAL", "EDITOR", "VSCODE_GIT_ASKPASS_NODE"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr(le, "_terminal_editor", None)
 
@@ -178,6 +178,54 @@ class TestGuessRunningEditor:
         error = subprocess.CalledProcessError(1, ["ps"])
         with mock.patch.object(subprocess, "run", side_effect=error):
             assert le._guess_running_editor() is None
+
+
+class TestRemoteEditor:
+    @pytest.fixture
+    def server(self, tmp_path, monkeypatch):
+        (tmp_path / "bin" / "remote-cli").mkdir(parents=True)
+        monkeypatch.setenv("VSCODE_GIT_ASKPASS_NODE", str(tmp_path / "node"))
+        return tmp_path
+
+    def add_command(self, server: Path, name: str) -> str:
+        path = server / "bin" / "remote-cli" / name
+        path.touch(mode=0o755)
+        return str(path)
+
+    @pytest.mark.parametrize("name", ["code", "code-insiders", "codium", "cursor"])
+    def test_found(self, server, name):
+        path = self.add_command(server, name)
+        assert le._remote_editor() == path
+        assert position_args(path, "file", 10, 5) == ["-r", "-g", "file:10:5"]
+
+    def test_not_set(self):
+        assert le._remote_editor() is None
+
+    def test_relative_path(self, server, monkeypatch):
+        self.add_command(server, "code")
+        monkeypatch.chdir(server)
+        monkeypatch.setenv("VSCODE_GIT_ASKPASS_NODE", "./node")
+        assert le._remote_editor() is None
+
+    def test_no_command(self, server):
+        # For example, when the editor is running locally.
+        assert le._remote_editor() is None
+
+    def test_other_editors_ignored(self, server):
+        self.add_command(server, "vim")
+        assert le._remote_editor() is None
+
+    def test_beats_running_editor(self, server, monkeypatch):
+        path = self.add_command(server, "cursor")
+        monkeypatch.setattr(sys, "platform", "linux")
+        with mock.patch.object(subprocess, "run") as run:
+            assert guess_editor() == [path]
+        run.assert_not_called()
+
+    def test_launch_editor_env_beats_remote(self, server, monkeypatch):
+        self.add_command(server, "cursor")
+        monkeypatch.setenv("LAUNCH_EDITOR", "zed")
+        assert guess_editor() == ["zed"]
 
 
 class TestEditorFromMacosProcesses:

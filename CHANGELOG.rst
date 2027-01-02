@@ -2,6 +2,13 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+* Detect the connected editor in remote sessions of VS Code and its forks, such as in WSL, over SSH, or in dev containers.
+
+  Thanks to srosthai for the original change in `launch-editor PR #178 <https://github.com/vitejs/launch-editor/pull/178>`__.
+
 1.3.0 (2026-12-06)
 ------------------
 
