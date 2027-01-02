@@ -4,7 +4,7 @@ Open files in the user’s editor, at a given line and column.
 A Python port of the launch-editor npm package:
 https://github.com/vitejs/launch-editor
 
-Last compared against version 2.14.2. See “Differences from the npm package”
+Last compared against version 3.0.0. See “Differences from the npm package”
 in README.rst for the upstream PRs included and other changes.
 
 Copyright (c) 2026 Adam Johnson

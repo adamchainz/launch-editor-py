@@ -196,7 +196,7 @@ UNC paths are also refused on Windows, like the npm package, to avoid leaking NT
 Differences from the launch-editor npm package
 ----------------------------------------------
 
-This package was last compared against the npm package at version `2.14.2 <https://github.com/vitejs/launch-editor/tree/v2.14.2>`__ (commit ``b533489``), on 2026-10-28.
+This package was last compared against the npm package at version `3.0.0 <https://github.com/vitejs/launch-editor/tree/v3.0.0>`__ (commit ``a9827c9``), on 2027-01-02.
 Upstream ``main`` had no further changes to the package at that time.
 
 It also includes these upstream pull requests, unmerged when they were included:
